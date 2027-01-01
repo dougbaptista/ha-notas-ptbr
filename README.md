@@ -4,7 +4,7 @@ Notas de atualização do Home Assistant traduzidas para português **dentro da 
 
 > Já existe quem traduza por notificação, o ótimo [changelog-traduction](https://github.com/cyclope205/changelog-traduction). A diferença aqui é o lugar: a tradução aparece no diálogo.
 
-Versão 0.2.0. Testada com AI Task falso e GitHub falso no core 2026.12.4 e 2027.1.0b0. A janela foi vista na tela e testada com o Google Gemini na versão 0.1.0; a busca de notas da 0.2.0 ainda não foi vista na tela nem testada contra o GitHub de dentro do Home Assistant. As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
+Versão 0.2.0. Testada com AI Task falso e GitHub falso no core 2026.12.4 e 2027.1.0b0. A janela foi vista na tela, com tradução pelo Google Gemini, nas versões 0.1.0 e 0.2.0; a busca de notas no GitHub (alcance maior) ainda não foi vista na tela de dentro do Home Assistant. As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
 
 ## O que faz
 
