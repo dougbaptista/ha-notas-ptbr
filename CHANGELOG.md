@@ -1,6 +1,6 @@
 # Registro de mudanças
 
-## 0.2.0 - não publicada
+## 0.2.0 - 01/01/2027
 
 - Nova opção **Alcance**: além das notas que o Home Assistant entrega (padrão, sem acesso à internet), é possível incluir Core, Supervisor e Sistema operacional, ou toda atualização com release no GitHub.
 - Notas baixadas são enxugadas (sem autores, números de PR, dependências, imagens e HTML), juntam as versões puladas e avisam quando continuam no link. Na versão `.0` do Core vêm as mudanças incompatíveis do blog.
