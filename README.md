@@ -4,7 +4,7 @@ Notas de atualização do Home Assistant traduzidas para português **dentro da 
 
 > Já existe quem traduza por notificação, o ótimo [changelog-traduction](https://github.com/cyclope205/changelog-traduction). A diferença aqui é o lugar: a tradução aparece no diálogo.
 
-Versão 0.1.0. Testada com AI Task falso no core 2026.12.4 e 2027.1.0b0. Ainda não foi publicada.
+Versão 0.1.0. Testada com AI Task falso no core 2026.12.4 e 2027.1.0b0, e vista na tela (computador e largura de celular) no 2027.1.0b0. Ainda não foi testada com IA real nem publicada.
 
 ## O que faz
 
@@ -49,6 +49,8 @@ sh scripts/testar.sh beta
 ```
 
 Os testes sobem um Home Assistant de verdade em uma pasta temporária, dentro da imagem oficial, com AI Task e aparelho falsos.
+
+Para ver a janela na tela, há um Home Assistant de teste em [tests/ha_teste](tests/ha_teste/README.md). Os prints estão em [docs/prints](docs/prints).
 
 ## Publicar
 

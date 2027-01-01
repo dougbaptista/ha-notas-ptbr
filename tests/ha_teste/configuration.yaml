@@ -1,0 +1,11 @@
+homeassistant:
+  name: Casa de teste
+  language: pt-BR
+  country: BR
+  time_zone: America/Sao_Paulo
+  unit_system: metric
+  currency: BRL
+frontend:
+config:
+my:
+hub_teste:

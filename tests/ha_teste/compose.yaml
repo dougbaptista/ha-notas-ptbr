@@ -1,0 +1,16 @@
+# Home Assistant de teste, separado de qualquer casa. Só responde em 127.0.0.1.
+name: hub-tradutor-ha
+services:
+  ha:
+    image: ghcr.io/home-assistant/home-assistant:${VERSAO_HA:-2027.1.0b0}
+    container_name: hub-tradutor-ha
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8125:8123"
+    volumes:
+      - ./config:/config
+      - ./custom_components:/config/custom_components:ro
+    networks: [teste]
+networks:
+  teste:
+    name: hub-tradutor-ha

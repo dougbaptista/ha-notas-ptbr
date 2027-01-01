@@ -1,0 +1,10 @@
+{
+  "domain": "hub_teste",
+  "name": "Aparelhos de teste",
+  "codeowners": [],
+  "dependencies": ["ai_task", "update"],
+  "documentation": "https://example.com",
+  "iot_class": "calculated",
+  "requirements": [],
+  "version": "1.0.0"
+}
