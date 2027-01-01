@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN, ISSUE_INCOMPATIBLE, WS_COMMAND
+from .enrich import PORTUGUESE
 from .manager import Manager
 
 _LOGGER = logging.getLogger(__name__)
@@ -67,6 +68,7 @@ class _TranslatingConnection:
 @callback
 def async_install(hass: HomeAssistant, manager: Manager) -> Callable[[], None]:
     """Instala a tradução e devolve a função que desfaz."""
+    manager.installed = False
     handlers = hass.data.get("websocket_api", {})
     current = handlers.get(WS_COMMAND)
 
@@ -87,13 +89,23 @@ def async_install(hass: HomeAssistant, manager: Manager) -> Callable[[], None]:
     ir.async_delete_issue(hass, DOMAIN, ISSUE_INCOMPATIBLE)
     original, schema = current
     active = True
+    manager.installed = True
 
     @callback
     def handler(hass: HomeAssistant, connection: Any, msg: dict[str, Any]) -> None:
         language = msg.get("language")
-        if active and isinstance(language, str) and language.lower().startswith("pt"):
-            connection = _TranslatingConnection(hass, connection, msg["id"], manager)
-        original(hass, connection, msg)
+        if not (
+            active and isinstance(language, str) and language.lower().startswith("pt")
+        ):
+            original(hass, connection, msg)
+            return
+        connection = _TranslatingConnection(hass, connection, msg["id"], manager)
+        # A tarefa criada pelo core copia o contexto com a marca.
+        token = PORTUGUESE.set(True)
+        try:
+            original(hass, connection, msg)
+        finally:
+            PORTUGUESE.reset(token)
 
     handlers[WS_COMMAND] = (handler, schema)
 

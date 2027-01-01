@@ -67,6 +67,8 @@ class Manager:
         self._inflight: dict[str, asyncio.Task[str]] = {}
         self._failures: dict[str, float] = {}
         self._closed = False
+        # A tradução está instalada no websocket (ver websocket.py).
+        self.installed = False
 
     @property
     def ai_task_entity_id(self) -> str:
@@ -158,12 +160,21 @@ class Manager:
         )
         return False
 
-    async def _async_run(self, key: str, text: str, blocks: list[str]) -> str:
-        """Traduz os blocos, um por vez. As chamadas já estão reservadas."""
+    async def _async_run(
+        self, key: str, blocks: list[tuple[str, str, str | None]]
+    ) -> str:
+        """Traduz o que falta, um bloco por vez. As chamadas já estão reservadas.
+
+        Cada item é (bloco, chave do bloco, tradução já guardada ou None).
+        """
         made = 0
+        reserved = sum(1 for *_, cached in blocks if cached is None)
         try:
             translated: list[str] = []
-            for block in blocks:
+            for block, block_key, cached in blocks:
+                if cached is not None:
+                    translated.append(cached)
+                    continue
                 made += 1
                 self._stats["chars"] += len(block)
                 async with asyncio.timeout(AI_TIMEOUT):
@@ -174,6 +185,9 @@ class Manager:
                         instructions=translator.build_instructions(block),
                     )
                 translated.append(translator.validate(block, result.data))
+                # Se um bloco adiante falhar, este não é pago de novo.
+                if len(blocks) > 1:
+                    self._put(block_key, translated[-1])
         except Exception as err:
             self._failures[key] = time.monotonic()
             self._stats["failures"] += 1
@@ -189,7 +203,7 @@ class Manager:
             self._stats["translations"] += 1
             return result_text
         finally:
-            self._stats["calls"] = max(0, self._stats["calls"] - (len(blocks) - made))
+            self._stats["calls"] = max(0, self._stats["calls"] - (reserved - made))
             self._inflight.pop(key, None)
             self._changed()
 
@@ -198,14 +212,20 @@ class Manager:
         """Devolve a tradução em andamento desta nota ou começa uma."""
         if task := self._inflight.get(key):
             return task
-        blocks = translator.split_blocks(text)
+        parts = translator.split_blocks(text)
+        blocks = []
+        for block in parts:
+            block_key = self._key(f"bloco\0{block}")
+            cached = self._cache.get(block_key) if len(parts) > 1 else None
+            blocks.append((block, block_key, cached))
+        calls = sum(1 for *_, cached in blocks if cached is None)
         self._roll()
-        if self._stats["calls"] + len(blocks) > self.daily_limit:
+        if self._stats["calls"] + calls > self.daily_limit:
             raise DailyLimitReached
-        self._stats["calls"] += len(blocks)
+        self._stats["calls"] += calls
         task = self.entry.async_create_background_task(
             self.hass,
-            self._async_run(key, text, blocks),
+            self._async_run(key, blocks),
             f"{DOMAIN}_traducao",
             eager_start=False,
         )

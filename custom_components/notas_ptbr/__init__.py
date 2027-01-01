@@ -11,14 +11,19 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     CONF_PRETRANSLATE,
+    CONF_SCOPE,
     DEFAULT_PRETRANSLATE,
+    DEFAULT_SCOPE,
     DOMAIN,
     ISSUE_INCOMPATIBLE,
     ISSUE_NO_AI_TASK,
+    SCOPE_ALL,
+    SCOPE_OFFICIAL,
     SERVICE_CLEAR_CACHE,
     STORAGE_KEY,
     STORAGE_VERSION,
 )
+from .enrich import Enricher
 from .manager import Manager, get_option
 from .pretranslate import async_setup_pretranslate
 from .websocket import async_install
@@ -47,7 +52,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: NotasConfigEntry) -> boo
     entry.runtime_data = manager
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    entry.async_on_unload(async_install(hass, manager))
+    restore = async_install(hass, manager)
+    entry.async_on_unload(restore)
+
+    # Com "só o que o HA entrega", nenhuma entidade é tocada e nada é buscado.
+    # Sem a tradução instalada não há quem peça em português.
+    scope = get_option(entry, CONF_SCOPE, DEFAULT_SCOPE)
+    if manager.installed and scope in (SCOPE_OFFICIAL, SCOPE_ALL):
+        enricher = Enricher(hass, scope)
+        enricher.async_start(entry)
+        entry.async_on_unload(enricher.async_stop)
 
     # Só depois de tudo carregado: o AI Task pode subir depois de nós.
     @callback

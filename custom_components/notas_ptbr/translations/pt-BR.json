@@ -3,8 +3,11 @@
     "step": {
       "user": {
         "title": "Notas em Português",
-        "description": "Escolha o AI Task que vai traduzir as notas de atualização.\n\n**Privacidade:** o texto de cada nota é enviado ao provedor do AI Task escolhido, que assim fica sabendo quais itens a casa atualiza. Da sua casa, só vai o texto da nota, junto com a instrução de tradução. Planos gratuitos de alguns provedores usam o conteúdo para melhorar os produtos deles. Com um modelo local (Ollama), nada sai da rede.",
-        "data": { "ai_task_entity_id": "Entidade AI Task" }
+        "description": "Escolha o AI Task que vai traduzir as notas de atualização.\n\n**Privacidade:** o texto de cada nota é enviado ao provedor do AI Task escolhido, que assim fica sabendo quais itens a casa atualiza. Da sua casa, só vai o texto da nota, junto com a instrução de tradução. Planos gratuitos de alguns provedores usam o conteúdo para melhorar os produtos deles. Com um modelo local (Ollama), o texto das notas não sai da rede, mas o campo Alcance pode consultar o GitHub.",
+        "data": { "ai_task_entity_id": "Entidade AI Task", "alcance": "Alcance" },
+        "data_description": {
+          "alcance": "De onde vêm as notas. Com \"só o que o Home Assistant entrega\", a integração não faz nenhum pedido à internet. Nas outras duas, o Home Assistant baixa as notas do GitHub (api.github.com e raw.githubusercontent.com), que vê o IP da sua casa, a versão consultada e, com \"todas as releases do GitHub\", quais projetos você usa."
+        }
       }
     },
     "abort": {
@@ -18,15 +21,26 @@
         "title": "Configurar",
         "data": {
           "ai_task_entity_id": "Entidade AI Task",
+          "alcance": "Alcance",
           "traduzir_antes": "Traduzir antes",
           "limite_diario": "Limite diário de chamadas",
           "mostrar_original": "Mostrar o original no fim"
         },
         "data_description": {
           "ai_task_entity_id": "O texto das notas é enviado ao provedor deste AI Task.",
-          "traduzir_antes": "Traduz em segundo plano assim que a atualização aparece, uma de cada vez.",
+          "alcance": "\"Só o que o Home Assistant entrega\" não faz pedido à internet. As outras duas baixam as notas do GitHub, que vê o IP da sua casa, a versão consultada e, com \"todas as releases do GitHub\", quais projetos você usa.",
+          "traduzir_antes": "Traduz em segundo plano assim que a atualização aparece, uma de cada vez. Com alcance maior, as notas também são baixadas sem ninguém abrir a janela.",
           "limite_diario": "Notas grandes usam mais de uma chamada."
         }
+      }
+    }
+  },
+  "selector": {
+    "alcance": {
+      "options": {
+        "entregues": "Só o que o Home Assistant entrega (nada é baixado)",
+        "oficiais": "Também Core, Supervisor e Sistema operacional (baixa do GitHub só de repositórios home-assistant)",
+        "todas": "Toda atualização com release no GitHub (o GitHub fica sabendo quais projetos você usa)"
       }
     }
   },

@@ -13,6 +13,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 
 from .const import DOMAIN
+from .enrich import FAILED, PORTUGUESE
 from .manager import DailyLimitReached, Manager
 
 _LOGGER = logging.getLogger(__name__)
@@ -54,6 +55,7 @@ def async_setup_pretranslate(
         return data["entity_id"].startswith(f"{UPDATE_DOMAIN}.")
 
     async def worker() -> None:
+        PORTUGUESE.set(True)
         while True:
             version = await queue.get()
             entity_id = version[0]
@@ -67,6 +69,8 @@ def async_setup_pretranslate(
                     notes = await entity.async_release_notes()
                 if notes:
                     await manager.async_translate(notes, None)
+                if entity.__dict__.get(FAILED):
+                    raise RuntimeError("busca falhou")
             except DailyLimitReached:
                 seen.discard(version)
                 _LOGGER.debug("Limite diário atingido; tradução antecipada adiada")

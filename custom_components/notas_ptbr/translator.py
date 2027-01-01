@@ -10,7 +10,9 @@ import secrets
 
 from .const import BLOCK_CHARS
 
-_FENCE = re.compile(r"^[ \t>]*(`{3,}|~{3,})")
+# Como no CommonMark, cerca de crases não tem crase na informação.
+_FENCE = re.compile(r"^[ \t>]*(`{3,}(?=[^`]*$)|~{3,})")
+_INDENTED = re.compile(r"^(?: {4}| {0,3}\t)")
 _HEADING = re.compile(r"^[ \t]{0,3}#{1,6}[ \t]")
 _LIST_ITEM = re.compile(r"^[ \t>]*(?:[-*+]|\d{1,3}[.)])[ \t]")
 _TABLE_ROW = re.compile(r"^[ \t>]*\|")
@@ -26,7 +28,7 @@ _BARE_URL = re.compile(
     r"(?:https?://|ftp://|www\.|mailto:|xmpp:)[^\s<]+", re.IGNORECASE
 )
 _URL_TAIL = ".,;:!?*_~)]}>\"'`|"
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_EMAIL = re.compile(r"[\w.+-]{1,64}@[\w-]+(?:\.[\w-]+)+")
 _IMAGE_TARGET = re.compile(r"!\[[^\]]*\]\(\s*<?([^)<>\s]+)")
 _HTML_TAG = re.compile(r"</?[A-Za-z][^<>]*>")
 _HTML_OPEN = re.compile(r"<(?=[A-Za-z!/?])")
@@ -125,8 +127,39 @@ def _split_fences(text: str) -> tuple[list[str], str]:
     return blocks, "\n".join(prose)
 
 
+def _split_lines(segment: str, size: int) -> list[str]:
+    """Parte um trecho sem linha em branco nos limites de linha.
+
+    Não corta dentro de código, entre duas linhas de tabela nem antes de uma
+    continuação recuada.
+    """
+    pieces: list[str] = []
+    current: list[str] = []
+    length = 0
+    fence = ""
+    for line in segment.split("\n"):
+        if (
+            current
+            and not fence
+            and length + len(line) + 1 > size
+            and not line.startswith((" ", "\t"))
+            and not (_TABLE_ROW.match(line) and _TABLE_ROW.match(current[-1]))
+        ):
+            pieces.append("\n".join(current))
+            current, length = [], 0
+        current.append(line)
+        length += len(line) + 1
+        if match := _FENCE.match(line):
+            if not fence:
+                fence = match[1]
+            elif match[1][0] == fence[0] and len(match[1]) >= len(fence):
+                fence = ""
+    pieces.append("\n".join(current))
+    return pieces
+
+
 def split_blocks(text: str, size: int = BLOCK_CHARS) -> list[str]:
-    """Divide uma nota grande por título ou parágrafo, sem cortar código."""
+    """Divide uma nota grande por título, parágrafo ou linha, sem cortar código."""
     if len(text) <= size:
         return [text]
 
@@ -145,6 +178,13 @@ def split_blocks(text: str, size: int = BLOCK_CHARS) -> list[str]:
             elif match[1][0] == fence[0] and len(match[1]) >= len(fence):
                 fence = ""
     segments.append("\n".join(current))
+    segments = [
+        piece
+        for segment in segments
+        for piece in (
+            _split_lines(segment, size) if len(segment) > size else [segment]
+        )
+    ]
 
     blocks: list[str] = []
     block = ""
@@ -156,6 +196,29 @@ def split_blocks(text: str, size: int = BLOCK_CHARS) -> list[str]:
             block = f"{block}\n{segment}" if block else segment
     blocks.append(block)
     return [item.strip("\n") for item in blocks if item.strip()]
+
+
+def _linkable(text: str) -> str:
+    """O texto sem código, onde um endereço pode virar link."""
+    _, prose = _split_fences(text)
+    lines: list[str] = []
+    blank, code, in_list = True, False, False
+    for line in prose.split("\n"):
+        if not line.strip():
+            blank = True
+        elif _INDENTED.match(line) and (code or (blank and not in_list)):
+            code, blank = True, False
+            continue
+        else:
+            code, blank = False, False
+            if not line.startswith((" ", "\t")):
+                in_list = bool(_LIST_ITEM.match(line))
+        lines.append(line)
+    # Por parágrafo: uma crase solta não pode esconder o que vem adiante.
+    return "\n\n".join(
+        _INLINE_CODE.sub(" ", paragraph)
+        for paragraph in re.split(r"\n[ \t]*\n", "\n".join(lines))
+    )
 
 
 def _urls(text: str) -> set[str]:
@@ -194,8 +257,11 @@ def validate(original: str, translated: object) -> str:
     original = original.replace("\r\n", "\n")
 
     # Nada ativo pode aparecer que não estivesse no original.
-    if not _urls(translated) <= _urls(original):
+    # Endereço que só existia em código não pode virar link.
+    if not _urls(_linkable(translated)) <= _urls(_linkable(original)):
         raise InvalidTranslation("link novo")
+    if translated.count("\\`") > original.count("\\`"):
+        raise InvalidTranslation("trecho de código alterado")
     if translated.count("]:") > original.count("]:"):
         raise InvalidTranslation("link novo")
     if not set(_IMAGE_TARGET.findall(translated)) <= set(

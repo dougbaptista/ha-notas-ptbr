@@ -1,5 +1,15 @@
 # Registro de mudanças
 
+## 0.2.0 - não publicada
+
+- Nova opção **Alcance**: além das notas que o Home Assistant entrega (padrão, sem acesso à internet), é possível incluir Core, Supervisor e Sistema operacional, ou toda atualização com release no GitHub.
+- Notas baixadas são enxugadas (sem autores, números de PR, dependências, imagens e HTML), juntam as versões puladas e avisam quando continuam no link. Na versão `.0` do Core vêm as mudanças incompatíveis do blog.
+- Cache por bloco: se um bloco falhar, os prontos não são traduzidos de novo.
+- Corrigido: endereço que só existia em bloco de código podia virar link na tradução.
+- Corrigido: nota grande sem linha em branco não era dividida.
+- As notas já traduzidas são traduzidas de novo uma vez, porque a conferência mudou.
+- `iot_class` passou a `cloud_polling`.
+
 ## 0.1.0 - 01/01/2027
 
 Primeira versão.

@@ -3,8 +3,11 @@
     "step": {
       "user": {
         "title": "Notas em Português",
-        "description": "Choose the AI Task that will translate update release notes into Brazilian Portuguese.\n\n**Privacy:** the text of each release note is sent to the provider of the chosen AI Task, which therefore learns what this home updates. From your home, only the note text is sent, along with the translation instruction. Some free tiers use content to improve the provider's products. With a local model (Ollama) nothing leaves your network.",
-        "data": { "ai_task_entity_id": "AI Task entity" }
+        "description": "Choose the AI Task that will translate update release notes into Brazilian Portuguese.\n\n**Privacy:** the text of each release note is sent to the provider of the chosen AI Task, which therefore learns what this home updates. From your home, only the note text is sent, along with the translation instruction. Some free tiers use content to improve the provider's products. With a local model (Ollama) the note text does not leave your network, but the Reach field may still query GitHub.",
+        "data": { "ai_task_entity_id": "AI Task entity", "alcance": "Reach" },
+        "data_description": {
+          "alcance": "Where the notes come from. With \"only what Home Assistant delivers\", the integration makes no internet request. With the other two, Home Assistant downloads the notes from GitHub (api.github.com and raw.githubusercontent.com), which sees your home IP address, the version being looked up and, with \"every GitHub release\", which projects you use."
+        }
       }
     },
     "abort": {
@@ -18,15 +21,26 @@
         "title": "Options",
         "data": {
           "ai_task_entity_id": "AI Task entity",
+          "alcance": "Reach",
           "traduzir_antes": "Translate in advance",
           "limite_diario": "Daily call limit",
           "mostrar_original": "Show the original at the end"
         },
         "data_description": {
           "ai_task_entity_id": "Release note text is sent to this AI Task's provider.",
-          "traduzir_antes": "Translates in the background as soon as an update shows up, one at a time.",
+          "alcance": "\"Only what Home Assistant delivers\" makes no internet request. The other two download notes from GitHub, which sees your home IP address, the version being looked up and, with \"every GitHub release\", which projects you use.",
+          "traduzir_antes": "Translates in the background as soon as an update shows up, one at a time. With a wider reach, notes are also downloaded without anyone opening the window.",
           "limite_diario": "Long notes use more than one call."
         }
+      }
+    }
+  },
+  "selector": {
+    "alcance": {
+      "options": {
+        "entregues": "Only what Home Assistant delivers (nothing is downloaded)",
+        "oficiais": "Also Core, Supervisor and Operating System (downloads only home-assistant repositories from GitHub)",
+        "todas": "Every update with a GitHub release (GitHub learns which projects you use)"
       }
     }
   },

@@ -33,9 +33,15 @@ def _start_flow(hass: HomeAssistant):
 async def test_config_flow(hass: HomeAssistant, ai) -> None:
     result = await _start_flow(hass)
     assert result["type"] is FlowResultType.FORM
-    assert result["data_schema"]({}) == {const.CONF_AI_TASK: AI_ENTITY}
+    assert result["data_schema"]({}) == {
+        const.CONF_AI_TASK: AI_ENTITY,
+        const.CONF_SCOPE: const.SCOPE_DELIVERED,
+    }
     entry = await add_integration(hass)
-    assert entry.data == {const.CONF_AI_TASK: AI_ENTITY}
+    assert entry.data == {
+        const.CONF_AI_TASK: AI_ENTITY,
+        const.CONF_SCOPE: const.SCOPE_DELIVERED,
+    }
     assert (await _start_flow(hass))["reason"] == "single_instance_allowed"
 
 
@@ -53,6 +59,7 @@ async def test_options_flow(hass: HomeAssistant, setup) -> None:
         result["flow_id"],
         {
             const.CONF_AI_TASK: AI_ENTITY,
+            const.CONF_SCOPE: const.SCOPE_ALL,
             const.CONF_PRETRANSLATE: False,
             const.CONF_DAILY_LIMIT: 5,
             const.CONF_SHOW_ORIGINAL: False,

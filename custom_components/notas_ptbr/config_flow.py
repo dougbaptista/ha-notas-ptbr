@@ -19,11 +19,14 @@ from .const import (
     CONF_AI_TASK,
     CONF_DAILY_LIMIT,
     CONF_PRETRANSLATE,
+    CONF_SCOPE,
     CONF_SHOW_ORIGINAL,
     DEFAULT_DAILY_LIMIT,
     DEFAULT_PRETRANSLATE,
+    DEFAULT_SCOPE,
     DEFAULT_SHOW_ORIGINAL,
     DOMAIN,
+    SCOPES,
 )
 from .manager import get_option
 
@@ -33,6 +36,15 @@ _AI_TASK_SELECTOR = selector.EntitySelector(
             domain="ai_task",
             supported_features=["ai_task.AITaskEntityFeature.GENERATE_DATA"],
         )
+    )
+)
+
+
+_SCOPE_SELECTOR = selector.SelectSelector(
+    selector.SelectSelectorConfig(
+        options=list(SCOPES),
+        translation_key=CONF_SCOPE,
+        mode=selector.SelectSelectorMode.LIST,
     )
 )
 
@@ -72,7 +84,8 @@ class NotasConfigFlow(ConfigFlow, domain=DOMAIN):
             {
                 vol.Required(
                     CONF_AI_TASK, default=_preferred_entity(self.hass)
-                ): _AI_TASK_SELECTOR
+                ): _AI_TASK_SELECTOR,
+                vol.Required(CONF_SCOPE, default=DEFAULT_SCOPE): _SCOPE_SELECTOR,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema)
@@ -98,6 +111,10 @@ class NotasOptionsFlow(OptionsFlowWithReload):
                 vol.Required(
                     CONF_AI_TASK, default=get_option(entry, CONF_AI_TASK)
                 ): _AI_TASK_SELECTOR,
+                vol.Required(
+                    CONF_SCOPE,
+                    default=get_option(entry, CONF_SCOPE, DEFAULT_SCOPE),
+                ): _SCOPE_SELECTOR,
                 vol.Required(
                     CONF_PRETRANSLATE,
                     default=get_option(entry, CONF_PRETRANSLATE, DEFAULT_PRETRANSLATE),

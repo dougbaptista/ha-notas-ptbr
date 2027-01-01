@@ -5,6 +5,7 @@ atraso; assim os testes rodam na imagem de qualquer versão, inclusive a beta.
 """
 
 import asyncio
+import json
 import socket
 
 import aiohttp
@@ -16,6 +17,10 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.storage import Store
+
+from custom_components.notas_ptbr import sources
+
+REAL_CLIENT = sources.ReleaseSource._client  # noqa: SLF001
 
 AI_ENTITY = "ai_task.falso"
 UPDATE_ENTITY = "update.aparelho_falso"
@@ -92,6 +97,43 @@ async def wait_for(condition, timeout: float = 5) -> None:
     async with asyncio.timeout(timeout):
         while not condition():
             await asyncio.sleep(0.01)
+
+
+class FakeResponse:
+    def __init__(self, data=None, status=200, headers=None, body=b"") -> None:
+        self.status = status
+        self.headers = headers or {}
+        self.body = json.dumps(data).encode() if data is not None else body
+        self.content = self
+
+    async def iter_chunked(self, size):
+        for start in range(0, len(self.body), size):
+            yield self.body[start : start + size]
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return False
+
+
+class FakeWeb:
+    """No lugar da sessão da busca: nenhum teste toca na internet."""
+
+    def __init__(self) -> None:
+        self.routes: dict[str, FakeResponse] = {}
+        self.requests: list[tuple[str, dict]] = []
+
+    def get(self, url, **options):
+        self.requests.append((str(url), options))
+        return self.routes.get(str(url), FakeResponse(status=404))
+
+
+@pytest.fixture(autouse=True)
+def web(monkeypatch) -> FakeWeb:
+    fake = FakeWeb()
+    monkeypatch.setattr(sources.ReleaseSource, "_client", lambda self: fake)
+    return fake
 
 
 def _free_port() -> int:
