@@ -221,6 +221,9 @@ class Manager:
         """
         if self._closed:
             raise translator.InvalidTranslation("integração descarregada")
+        # Nota gigante é recusada antes das expressões regulares, que travariam o HA.
+        if len(notes) > 4 * MAX_NOTE_CHARS:
+            raise translator.InvalidTranslation(NOTICE_TOO_LONG)
         text = translator.strip_comments(notes.replace("\r\n", "\n"))
         if not text:
             return notes

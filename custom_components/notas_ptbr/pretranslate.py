@@ -19,6 +19,9 @@ _LOGGER = logging.getLogger(__name__)
 
 # De quanto em quanto tempo o que falhou ou passou do limite é tentado de novo.
 RETRY_INTERVAL = timedelta(hours=1)
+# Depois disso a versão só é tentada quando alguém abre a janela.
+MAX_ATTEMPTS = 3
+NOTES_TIMEOUT = 60
 
 
 @callback
@@ -28,6 +31,7 @@ def async_setup_pretranslate(
     """Observa as entidades update.* e traduz uma de cada vez."""
     queue: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
     seen: set[tuple[str, Any]] = set()
+    failures: dict[tuple[str, Any], int] = {}
 
     @callback
     def consider(state: State | None) -> None:
@@ -59,13 +63,17 @@ def async_setup_pretranslate(
                 if entity is None or not entity.available:
                     seen.discard(version)
                     continue
-                if notes := await entity.async_release_notes():
+                async with asyncio.timeout(NOTES_TIMEOUT):
+                    notes = await entity.async_release_notes()
+                if notes:
                     await manager.async_translate(notes, None)
             except DailyLimitReached:
                 seen.discard(version)
                 _LOGGER.debug("Limite diário atingido; tradução antecipada adiada")
             except Exception as err:  # noqa: BLE001 - uma nota ruim não para a fila
-                seen.discard(version)
+                failures[version] = failures.get(version, 0) + 1
+                if failures[version] < MAX_ATTEMPTS:
+                    seen.discard(version)
                 _LOGGER.debug("Tradução antecipada falhou: %s", type(err).__name__)
 
     @callback

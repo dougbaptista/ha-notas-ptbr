@@ -4,14 +4,14 @@ Notas de atualização do Home Assistant traduzidas para português **dentro da 
 
 > Já existe quem traduza por notificação, o ótimo [changelog-traduction](https://github.com/cyclope205/changelog-traduction). A diferença aqui é o lugar: a tradução aparece no diálogo.
 
-Versão 0.1.0. Testada com AI Task falso no core 2026.12.4 e 2027.1.0b0, e vista na tela (computador e largura de celular) no 2027.1.0b0. Ainda não foi testada com IA real nem publicada.
+Versão 0.1.0. Testada com AI Task falso no core 2026.12.4 e 2027.1.0b0, e vista na tela (computador e largura de celular) no 2027.1.0b0, onde também foi testada com o Google Gemini. As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
 
 ## O que faz
 
 - Traduz quando o usuário com idioma português abre a janela de atualização. Outros idiomas continuam iguais.
 - Mostra "Traduzido automaticamente, pode conter erros", a tradução e o original recolhido no fim.
 - Guarda as traduções, então cada nota é traduzida uma vez só.
-- Opção "traduzir antes" (o que falhar é tentado de novo a cada hora), limite diário de chamadas, três sensores de diagnóstico e a ação `notas_ptbr.limpar_traducoes`.
+- Opção "traduzir antes" (o que falhar é tentado de novo de hora em hora, até 3 vezes por versão), limite diário de chamadas, três sensores de diagnóstico e a ação `notas_ptbr.limpar_traducoes`.
 - Qualquer falha mostra o original. Se demorar mais de 20 segundos, mostra o original e termina em segundo plano.
 
 ## O que não cobre
@@ -24,7 +24,7 @@ Versão 0.1.0. Testada com AI Task falso no core 2026.12.4 e 2027.1.0b0, e vista
 
 Precisa do Home Assistant 2026.12.4 ou mais novo e de uma integração de IA com AI Task, de um provedor na nuvem ou de um modelo local.
 
-1. No Marketplace (o antigo HACS), adicione `https://github.com/dougbaptista/ha-notas-ptbr` como repositório personalizado (disponível quando for publicado) e instale. Ou copie `custom_components/notas_ptbr` para a pasta `custom_components` da sua configuração.
+1. No Marketplace (o antigo HACS), adicione `https://github.com/dougbaptista/ha-notas-ptbr` como repositório personalizado e instale. Ou copie `custom_components/notas_ptbr` para a pasta `custom_components` da sua configuração.
 2. Reinicie o Home Assistant.
 3. Em Configurações > Dispositivos e serviços > Adicionar integração, escolha **Notas em Português** e a entidade AI Task.
 
@@ -52,10 +52,6 @@ Os testes sobem um Home Assistant de verdade em uma pasta temporária, dentro da
 
 Para ver a janela na tela, há um Home Assistant de teste em [tests/ha_teste](tests/ha_teste/README.md). Os prints estão em [docs/prints](docs/prints).
 
-## Publicar
-
-Ainda não publicada. O repositório, o lançamento e o pedido de entrada na lista padrão são feitos pelo dono do projeto.
-
 ## Crédito
 
 Criada por Douglas, do canal Doug Smart Home. Forks e cópias são bem-vindos e **devem manter o crédito**: preserve o arquivo [NOTICE](NOTICE) e o link para o repositório original, como pede a licença.
@@ -67,5 +63,5 @@ Criada por Douglas, do canal Doug Smart Home. Forks e cópias são bem-vindos e 
 ## Repositório e configuração
 
 - Categoria: pessoal
-- Repositório: ainda só local (futuro `dougbaptista/ha-notas-ptbr`, público)
-- Configuração local: `privado/projeto.json` (fora do git). Não há variáveis de ambiente.
+- Repositório: `dougbaptista/ha-notas-ptbr` (público)
+- Não há variáveis de ambiente.

@@ -115,6 +115,20 @@ async def test_pretranslate_retries(
     await wait_for(lambda: entry.runtime_data.stat("translations") == 1)
 
 
+async def test_pretranslate_gives_up(hass, setup, ai, device, monkeypatch) -> None:
+    monkeypatch.setattr(manager_module, "FAILURE_COOLDOWN", 0)
+    ai.reply = RuntimeError("x")
+    device.async_write_ha_state()
+    entry = await setup(traduzir_antes=True)
+    await wait_for(lambda: entry.runtime_data.stat("failures") == 1)
+    for hour in range(1, 6):
+        async_fire_time_changed(hass, dt_util.utcnow() + hour * RETRY_INTERVAL)
+        if hour < 3:
+            await wait_for(lambda: entry.runtime_data.stat("failures") == hour + 1)
+        await hass.async_block_till_done(wait_background_tasks=False)
+    assert len(ai.calls) == 3
+
+
 async def test_no_pretranslate_by_default(setup, ai, device) -> None:
     device.async_write_ha_state()
     await setup()
