@@ -43,7 +43,7 @@ Quem vem da 0.1.0 continua na primeira opção.
 
 Precisa do Home Assistant 2026.12.4 ou mais novo e de uma integração de IA com AI Task, de um provedor na nuvem ou de um modelo local.
 
-1. No Marketplace (o antigo HACS), adicione `https://github.com/dougbaptista/ha-notas-ptbr` como repositório personalizado e instale. Ou copie `custom_components/notas_ptbr` para a pasta `custom_components` da sua configuração.
+1. No Marketplace, que já vem no Home Assistant, clique em **Adicionar a partir de link**, cole `https://github.com/dougbaptista/ha-notas-ptbr` e baixe. Na primeira vez ele pede para conectar a sua conta do GitHub. Ou copie `custom_components/notas_ptbr` para a pasta `custom_components` da sua configuração.
 2. Reinicie o Home Assistant.
 3. Em Configurações > Dispositivos e serviços > Adicionar integração, escolha **Notas em Português** e a entidade AI Task.
 
