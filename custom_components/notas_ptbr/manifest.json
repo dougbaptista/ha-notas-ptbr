@@ -1,0 +1,14 @@
+{
+  "domain": "notas_ptbr",
+  "name": "Notas em Português",
+  "codeowners": ["@dougbaptista"],
+  "config_flow": true,
+  "dependencies": ["ai_task", "update", "websocket_api"],
+  "documentation": "https://github.com/dougbaptista/ha-notas-ptbr",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/dougbaptista/ha-notas-ptbr/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

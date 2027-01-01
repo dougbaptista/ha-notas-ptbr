@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Notas em Português",
+        "description": "Choose the AI Task that will translate update release notes into Brazilian Portuguese.\n\n**Privacy:** the text of each release note is sent to the provider of the chosen AI Task, which therefore learns what this home updates. From your home, only the note text is sent, along with the translation instruction. Some free tiers use content to improve the provider's products. With a local model (Ollama) nothing leaves your network.",
+        "data": { "ai_task_entity_id": "AI Task entity" }
+      }
+    },
+    "abort": {
+      "sem_ai_task": "No AI Task able to generate text was found. Set up an AI integration with AI Task and try again.",
+      "single_instance_allowed": "The integration is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "ai_task_entity_id": "AI Task entity",
+          "traduzir_antes": "Translate in advance",
+          "limite_diario": "Daily call limit",
+          "mostrar_original": "Show the original at the end"
+        },
+        "data_description": {
+          "ai_task_entity_id": "Release note text is sent to this AI Task's provider.",
+          "traduzir_antes": "Translates in the background as soon as an update shows up, one at a time.",
+          "limite_diario": "Long notes use more than one call."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "traducoes_mes": { "name": "Translations this month" },
+      "falhas_mes": { "name": "Failures this month" },
+      "caracteres_mes": { "name": "Characters sent this month" }
+    }
+  },
+  "services": {
+    "limpar_traducoes": {
+      "name": "Clear translations",
+      "description": "Deletes stored translations. Notes are translated again when opened."
+    }
+  },
+  "issues": {
+    "incompativel": {
+      "title": "Notas em Português is not compatible with this version",
+      "description": "Home Assistant changed how release notes are delivered (or another integration already changed it). Translation is off and the dialog works as before. Update the integration."
+    },
+    "ai_task_ausente": {
+      "title": "AI Task not found",
+      "description": "The entity {entity_id} does not exist or is unavailable. Release notes are shown in the original until then."
+    }
+  }
+}

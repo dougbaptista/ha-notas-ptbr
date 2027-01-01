@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Notas em Português",
+        "description": "Escolha o AI Task que vai traduzir as notas de atualização.\n\n**Privacidade:** o texto de cada nota é enviado ao provedor do AI Task escolhido, que assim fica sabendo quais itens a casa atualiza. Da sua casa, só vai o texto da nota, junto com a instrução de tradução. Planos gratuitos de alguns provedores usam o conteúdo para melhorar os produtos deles. Com um modelo local (Ollama), nada sai da rede.",
+        "data": { "ai_task_entity_id": "Entidade AI Task" }
+      }
+    },
+    "abort": {
+      "sem_ai_task": "Nenhum AI Task que gere texto foi encontrado. Configure uma integração de IA com AI Task, na nuvem ou local, e tente de novo.",
+      "single_instance_allowed": "A integração já foi adicionada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurar",
+        "data": {
+          "ai_task_entity_id": "Entidade AI Task",
+          "traduzir_antes": "Traduzir antes",
+          "limite_diario": "Limite diário de chamadas",
+          "mostrar_original": "Mostrar o original no fim"
+        },
+        "data_description": {
+          "ai_task_entity_id": "O texto das notas é enviado ao provedor deste AI Task.",
+          "traduzir_antes": "Traduz em segundo plano assim que a atualização aparece, uma de cada vez.",
+          "limite_diario": "Notas grandes usam mais de uma chamada."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "traducoes_mes": { "name": "Traduções no mês" },
+      "falhas_mes": { "name": "Falhas no mês" },
+      "caracteres_mes": { "name": "Caracteres enviados no mês" }
+    }
+  },
+  "services": {
+    "limpar_traducoes": {
+      "name": "Limpar traduções",
+      "description": "Apaga as traduções guardadas. As notas são traduzidas de novo quando abertas."
+    }
+  },
+  "issues": {
+    "incompativel": {
+      "title": "Notas em Português não é compatível com esta versão",
+      "description": "O Home Assistant mudou a forma de entregar as notas de atualização (ou outra integração já a alterou). A tradução foi desligada e o diálogo funciona como antes. Atualize a integração."
+    },
+    "ai_task_ausente": {
+      "title": "AI Task não encontrado",
+      "description": "A entidade {entity_id} não existe ou está indisponível. Até lá as notas aparecem no original. Confira o provedor ou escolha outra entidade em Configurar."
+    }
+  }
+}

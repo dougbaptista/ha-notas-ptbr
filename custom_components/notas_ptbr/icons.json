@@ -1,0 +1,12 @@
+{
+  "services": {
+    "limpar_traducoes": { "service": "mdi:delete-sweep" }
+  },
+  "entity": {
+    "sensor": {
+      "traducoes_mes": { "default": "mdi:translate" },
+      "falhas_mes": { "default": "mdi:translate-off" },
+      "caracteres_mes": { "default": "mdi:format-text" }
+    }
+  }
+}
